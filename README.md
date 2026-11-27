@@ -177,3 +177,84 @@ Do not edit the Product files. Pull requests that change them will be sent back.
 You're expected to use AI tools while building this. That's fine and expected.
 
 But you remain responsible for all of the code you submit. You must be able to explain, for **any line in your controller**, why it's there and what happens if you delete it. We will ask.
+
+---
+
+## API Examples
+
+Base URL: `http://localhost:3000/api/events`
+
+### Create an event: `POST /api/events`
+
+Request body:
+```json
+{ "title": "Career Fair 2027", "date": "2027-03-01", "location": "Hall B", "capacity": 50, "category": "career" }
+```
+Response `201`:
+```json
+{ "_id": "6b09f59d9c5e4394e128cf62", "title": "Career Fair 2027", "date": "2027-03-01T00:00:00.000Z", "location": "Hall B", "capacity": 50, "category": "career", "isFree": true, "price": 0, "createdAt": "2026-11-27T21:26:53.837Z", "updatedAt": "2026-11-27T21:26:53.837Z", "__v": 0 }
+```
+Posting the same title and date again returns `409`:
+```json
+{ "message": "An event with this title already exists on this date" }
+```
+Posting `"capacity": 0` or leaving out `title` returns `400`:
+```json
+{ "message": "Event validation failed: capacity: Capacity must be at least 1" }
+```
+
+### Get all events: `GET /api/events`
+
+Optional filters: `?category=sports&isFree=true`
+
+Response `200`:
+```json
+[
+  { "_id": "6b09f59d9c5e4394e128cf62", "title": "Career Fair 2027", "date": "2027-03-01T00:00:00.000Z", "location": "Hall B", "capacity": 50, "category": "career", "isFree": true, "price": 0 }
+]
+```
+
+### Get upcoming events: `GET /api/events/upcoming`
+
+Returns events whose date is in the future, soonest first.
+
+Response `200`:
+```json
+[
+  { "_id": "6b09f59d9c5e4394e128cf67", "title": "Winter Match", "date": "2026-12-05T00:00:00.000Z", "location": "Stadium", "capacity": 5, "category": "sports" },
+  { "_id": "6b09f59d9c5e4394e128cf62", "title": "Career Fair 2027", "date": "2027-03-01T00:00:00.000Z", "location": "Hall B", "capacity": 50, "category": "career" }
+]
+```
+
+### Get one event: `GET /api/events/:id`
+
+Response `200`:
+```json
+{ "_id": "6b09f59d9c5e4394e128cf62", "title": "Career Fair 2027", "date": "2027-03-01T00:00:00.000Z", "location": "Hall B", "capacity": 50, "category": "career", "isFree": true, "price": 0 }
+```
+If the id is valid but no event has it, the response is `404`:
+```json
+{ "message": "Event not found" }
+```
+
+### Update an event: `PUT /api/events/:id`
+
+Request body:
+```json
+{ "capacity": 99 }
+```
+Response `200` (the updated document):
+```json
+{ "_id": "6b09f59d9c5e4394e128cf62", "title": "Career Fair 2027", "date": "2027-03-01T00:00:00.000Z", "location": "Hall B", "capacity": 99, "category": "career", "isFree": true, "price": 0 }
+```
+Sending `{ "capacity": 0 }` returns `400`:
+```json
+{ "message": "Validation failed: capacity: Capacity must be at least 1" }
+```
+
+### Delete an event: `DELETE /api/events/:id`
+
+Response `200`:
+```json
+{ "message": "Event deleted successfully" }
+```
